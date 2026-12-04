@@ -1,12 +1,12 @@
 package com.example.autotests.interview;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class AlgorithmsTest {
 
@@ -52,10 +52,7 @@ class AlgorithmsTest {
         if (s.length() != t.length()) {
             return false;
         }
-        if (sortLettersAlphabetically(s).compareTo(sortLettersAlphabetically(t)) == 0) {
-            return true;
-        }
-        return false;
+        return sortLettersAlphabetically(s).compareTo(sortLettersAlphabetically(t)) == 0;
     }
 
     static String sortLettersAlphabetically(String word) {

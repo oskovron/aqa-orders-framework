@@ -39,4 +39,6 @@ public class OrderRequestBuilder {
         long cents = ThreadLocalRandom.current().nextLong(100, 100_000);
         return BigDecimal.valueOf(cents, 2);
     }
+
+    //todo: split class to model and helper randomTotal()
 }
