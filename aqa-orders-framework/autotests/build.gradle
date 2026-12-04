@@ -1,5 +1,7 @@
 plugins {
     id 'java'
+    // S8: Allure. Finds JUnit Jupiter on the classpath and adds the Allure adapter + AspectJ agent (@Step) by itself
+    id 'io.qameta.allure' version '4.3.0'
 }
 
 java {
@@ -16,6 +18,8 @@ dependencies {
     // BOMs pin versions for the libraries below
     testImplementation platform('org.junit:junit-bom:6.1.2')
     testImplementation platform('org.testcontainers:testcontainers-bom:2.0.5')
+    // S8: same allure-java version the plugin uses for its adapter, so all allure-* jars match
+    testImplementation platform('io.qameta.allure:allure-bom:2.35.5')
 
     // JUnit (Jupiter API, same as JUnit 5)
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -29,11 +33,19 @@ dependencies {
     testImplementation 'org.assertj:assertj-core:3.27.3'
     testImplementation 'org.awaitility:awaitility:4.3.0'
 
+    // S8: REST Assured filter that attaches every request/response to the Allure report.
+    // Not added automatically by the plugin, so declared here (version from the BOM above)
+    testImplementation 'io.qameta.allure:allure-rest-assured'
+
     // S6: JSON <-> records. Same Jackson 3 version as the SUT (Spring Boot 4.1.2)
     testImplementation 'tools.jackson.core:jackson-databind:3.1.7'
 
     // Logging backend, so Testcontainers' startup log is visible
     testRuntimeOnly 'ch.qos.logback:logback-classic:1.5.18'
+}
+
+allure {
+    version.set('2.42.1')
 }
 
 tasks.named('test') {

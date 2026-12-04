@@ -1,5 +1,6 @@
 package com.example.autotests.client;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.LogConfig;
 import io.restassured.config.RestAssuredConfig;
@@ -35,7 +36,8 @@ public final class RequestSpecs {
         RequestSpecBuilder builder = new RequestSpecBuilder()
                 .setBaseUri(TestEnvironment.sutBaseUri())
                 .setContentType(ContentType.JSON)
-                .setAccept(ContentType.JSON);
+                .setAccept(ContentType.JSON)
+                .addFilter(new AllureRestAssured());
 
         if (config.logAllRequests()) {
             // local: print every request and response

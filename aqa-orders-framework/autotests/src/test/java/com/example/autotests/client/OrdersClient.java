@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 
 import java.util.UUID;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -29,18 +30,22 @@ public final class OrdersClient {
         this.spec = spec;
     }
 
+    @Step("post /orders")
     public Response post(Object body) {
         return given().spec(spec).body(body).when().post(ORDERS);
     }
 
+    @Step("get /orders/{id}")
     public Response get(Object id) {
         return given().spec(spec).pathParam("id", id).when().get(ORDER_BY_ID);
     }
 
+    @Step("Create order")
     public OrderResponse createOrder(CreateOrderRequest request) {
         return post(request).then().statusCode(201).extract().as(OrderResponse.class);
     }
 
+    @Step("get order by Id")
     public OrderResponse getOrder(UUID id) {
         return get(id).then().statusCode(200).extract().as(OrderResponse.class);
     }
