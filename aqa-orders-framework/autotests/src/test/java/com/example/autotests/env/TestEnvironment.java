@@ -9,7 +9,7 @@ import org.testcontainers.utility.DockerImageName;
 import com.example.autotests.config.TestConfig;
 
 /**
- * Starts docker-compose.yml once per test JVM (singleton) and gives tests the SUT address.
+ * Starts docker-compose.yml once per test JVM (singleton) and gives tests the SUT and DB addresses.
  * No stop() call: Ryuk removes everything when the JVM exits.
  */
 public final class TestEnvironment {
@@ -17,6 +17,12 @@ public final class TestEnvironment {
     // Compose v2 container name for a service: <service>-<instance>
     private static final String SUT_SERVICE = "sut-1";
     private static final int SUT_PORT = 8080;
+
+    private static final String DB_SERVICE = "postgres-1";
+    private static final int DB_PORT = 5432;
+    private static final String DB_NAME = "orders";
+    private static final String DB_USER = "orders";
+    private static final String DB_PASSWORD = "orders";
 
     private TestEnvironment() {
     }
@@ -42,7 +48,11 @@ public final class TestEnvironment {
                 .withExposedService(SUT_SERVICE, SUT_PORT,
                         Wait.forHttp("/actuator/health")
                                 .forStatusCode(200)
-                                .withStartupTimeout(config.sutStartupTimeout()));   // S6: per env
+                                .withStartupTimeout(config.sutStartupTimeout()))    // S6: per env
+                // S9: open a random host port to Postgres; ready = compose healthcheck (pg_isready) passed
+                .withExposedService(DB_SERVICE, DB_PORT,
+                        Wait.forHealthcheck()
+                                .withStartupTimeout(config.sutStartupTimeout()));
 
         compose.start();
         return compose;
@@ -52,5 +62,21 @@ public final class TestEnvironment {
         ComposeContainer compose = Holder.COMPOSE;
         return "http://" + compose.getServiceHost(SUT_SERVICE, SUT_PORT)
                 + ":" + compose.getServicePort(SUT_SERVICE, SUT_PORT);
+    }
+
+    // S9: e.g. jdbc:postgresql://localhost:54817/orders (port is random each run)
+    public static String dbJdbcUrl() {
+        ComposeContainer compose = Holder.COMPOSE;
+        return "jdbc:postgresql://" + compose.getServiceHost(DB_SERVICE, DB_PORT)
+                + ":" + compose.getServicePort(DB_SERVICE, DB_PORT)
+                + "/" + DB_NAME;
+    }
+
+    public static String dbUser() {
+        return DB_USER;
+    }
+
+    public static String dbPassword() {
+        return DB_PASSWORD;
     }
 }
